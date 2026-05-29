@@ -1,0 +1,137 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ocean_osint}
+      POSTGRES_USER: ${POSTGRES_USER:-ocean}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ocean}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ocean} -d ${POSTGRES_DB:-ocean_osint}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build:
+      context: .
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ocean_osint}
+      POSTGRES_USER: ${POSTGRES_USER:-ocean}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ocean}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      APP_HOST: 0.0.0.0
+      APP_PORT: 8000
+      HTTP_TIMEOUT_SECONDS: ${HTTP_TIMEOUT_SECONDS:-30}
+      HTTP_USER_AGENT: ${HTTP_USER_AGENT:-open-maritime-osint/0.1}
+      AISSTREAM_API_KEY: ${AISSTREAM_API_KEY:-}
+      AISSTREAM_WEBSOCKET_URL: ${AISSTREAM_WEBSOCKET_URL:-wss://stream.aisstream.io/v0/stream}
+      AISSTREAM_MAX_RECONNECT_ATTEMPTS: ${AISSTREAM_MAX_RECONNECT_ATTEMPTS:-3}
+      AISSTREAM_FILTER_MESSAGE_TYPES: ${AISSTREAM_FILTER_MESSAGE_TYPES:-}
+      NMEA_TCP_HOST: ${NMEA_TCP_HOST:-}
+      NMEA_TCP_PORT: ${NMEA_TCP_PORT:-5631}
+      NMEA_TCP_SOURCE_LABEL: ${NMEA_TCP_SOURCE_LABEL:-nmea_tcp}
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+      FRONTEND_POLL_INTERVAL_MS: ${FRONTEND_POLL_INTERVAL_MS:-30000}
+      FRONTEND_REFRESH_IF_STALE: ${FRONTEND_REFRESH_IF_STALE:-true}
+      FRONTEND_REFRESH_STALE_SECONDS: ${FRONTEND_REFRESH_STALE_SECONDS:-360}
+      SALLAUM_SCHEDULE_URL: ${SALLAUM_SCHEDULE_URL:-https://sallaumlines.com/schedules/us-to-west-africa/}
+      GRIMALDI_CONTEXT_URL: ${GRIMALDI_CONTEXT_URL:-https://www.gnet.grimaldi-eservice.com/webdata/Published_Sched_Fleetpos/sched_nw.htm}
+      NIGERIAN_PORTS_URL: ${NIGERIAN_PORTS_URL:-https://shippos.nigerianports.gov.ng/}
+      OFAC_CSV_URL: ${OFAC_CSV_URL:-https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.CSV}
+      GFW_API_TOKEN: ${GFW_API_TOKEN:-}
+      GFW_GAP_EVENTS_URL: ${GFW_GAP_EVENTS_URL:-}
+      ORBCOMM_API_URL: ${ORBCOMM_API_URL:-https://globalais3.orbcomm.net/api/v3_0}
+      ORBCOMM_USERNAME: ${ORBCOMM_USERNAME:-}
+      ORBCOMM_PASSWORD: ${ORBCOMM_PASSWORD:-}
+      ORBCOMM_REQUEST_TIMEOUT_SECONDS: ${ORBCOMM_REQUEST_TIMEOUT_SECONDS:-40}
+      ORBCOMM_HISTORY_LOOKBACK_HOURS: ${ORBCOMM_HISTORY_LOOKBACK_HOURS:-72}
+      ORBCOMM_LIVE_LOOKBACK_MINUTES: ${ORBCOMM_LIVE_LOOKBACK_MINUTES:-60}
+      ORBCOMM_HISTORY_BATCH_SIZE: ${ORBCOMM_HISTORY_BATCH_SIZE:-12}
+      ORBCOMM_LIVE_BATCH_SIZE: ${ORBCOMM_LIVE_BATCH_SIZE:-6}
+      ORBCOMM_MAX_CALLS_PER_HOUR: ${ORBCOMM_MAX_CALLS_PER_HOUR:-10}
+      ORBCOMM_MIN_REFRESH_SECONDS: ${ORBCOMM_MIN_REFRESH_SECONDS:-3600}
+      ORBCOMM_VESSEL_LIST_PREFIX: ${ORBCOMM_VESSEL_LIST_PREFIX:-ocean_osint}
+      ORBCOMM_PRIORITY_VESSELS: ${ORBCOMM_PRIORITY_VESSELS:-}
+      ORBCOMM_FORCE_PENDING: ${ORBCOMM_FORCE_PENDING:-false}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${HOST_APP_PORT:-8001}:8000"
+    volumes:
+      - .:/app
+    command: uvicorn ocean_osint.api:app --host 0.0.0.0 --port 8000 --reload
+
+  live-watcher:
+    build:
+      context: .
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ocean_osint}
+      POSTGRES_USER: ${POSTGRES_USER:-ocean}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ocean}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      APP_HOST: 0.0.0.0
+      APP_PORT: 8000
+      HTTP_TIMEOUT_SECONDS: ${HTTP_TIMEOUT_SECONDS:-30}
+      HTTP_USER_AGENT: ${HTTP_USER_AGENT:-open-maritime-osint/0.1}
+      AISSTREAM_API_KEY: ${AISSTREAM_API_KEY:-}
+      AISSTREAM_WEBSOCKET_URL: ${AISSTREAM_WEBSOCKET_URL:-wss://stream.aisstream.io/v0/stream}
+      AISSTREAM_MAX_RECONNECT_ATTEMPTS: ${AISSTREAM_MAX_RECONNECT_ATTEMPTS:-3}
+      AISSTREAM_FILTER_MESSAGE_TYPES: ${AISSTREAM_FILTER_MESSAGE_TYPES:-}
+      NMEA_TCP_HOST: ${NMEA_TCP_HOST:-}
+      NMEA_TCP_PORT: ${NMEA_TCP_PORT:-5631}
+      NMEA_TCP_SOURCE_LABEL: ${NMEA_TCP_SOURCE_LABEL:-nmea_tcp}
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+      SALLAUM_SCHEDULE_URL: ${SALLAUM_SCHEDULE_URL:-https://sallaumlines.com/schedules/us-to-west-africa/}
+      GRIMALDI_CONTEXT_URL: ${GRIMALDI_CONTEXT_URL:-https://www.gnet.grimaldi-eservice.com/webdata/Published_Sched_Fleetpos/sched_nw.htm}
+      NIGERIAN_PORTS_URL: ${NIGERIAN_PORTS_URL:-https://shippos.nigerianports.gov.ng/}
+      OFAC_CSV_URL: ${OFAC_CSV_URL:-https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.CSV}
+      GFW_API_TOKEN: ${GFW_API_TOKEN:-}
+      GFW_GAP_EVENTS_URL: ${GFW_GAP_EVENTS_URL:-}
+      ORBCOMM_API_URL: ${ORBCOMM_API_URL:-https://globalais3.orbcomm.net/api/v3_0}
+      ORBCOMM_USERNAME: ${ORBCOMM_USERNAME:-}
+      ORBCOMM_PASSWORD: ${ORBCOMM_PASSWORD:-}
+      ORBCOMM_REQUEST_TIMEOUT_SECONDS: ${ORBCOMM_REQUEST_TIMEOUT_SECONDS:-40}
+      ORBCOMM_HISTORY_LOOKBACK_HOURS: ${ORBCOMM_HISTORY_LOOKBACK_HOURS:-72}
+      ORBCOMM_LIVE_LOOKBACK_MINUTES: ${ORBCOMM_LIVE_LOOKBACK_MINUTES:-60}
+      ORBCOMM_HISTORY_BATCH_SIZE: ${ORBCOMM_HISTORY_BATCH_SIZE:-12}
+      ORBCOMM_LIVE_BATCH_SIZE: ${ORBCOMM_LIVE_BATCH_SIZE:-6}
+      ORBCOMM_MAX_CALLS_PER_HOUR: ${ORBCOMM_MAX_CALLS_PER_HOUR:-10}
+      ORBCOMM_MIN_REFRESH_SECONDS: ${ORBCOMM_MIN_REFRESH_SECONDS:-3600}
+      ORBCOMM_VESSEL_LIST_PREFIX: ${ORBCOMM_VESSEL_LIST_PREFIX:-ocean_osint}
+      ORBCOMM_PRIORITY_VESSELS: ${ORBCOMM_PRIORITY_VESSELS:-}
+      ORBCOMM_FORCE_PENDING: ${ORBCOMM_FORCE_PENDING:-false}
+      LIVE_WATCH_SOURCES: ${LIVE_WATCH_SOURCES:-grimaldi,sallaum}
+      LIVE_WATCH_INTERVAL_SECONDS: ${LIVE_WATCH_INTERVAL_SECONDS:-300}
+      LIVE_WATCH_REFRESH_SCHEDULE_EVERY: ${LIVE_WATCH_REFRESH_SCHEDULE_EVERY:-2}
+      LIVE_WATCH_AIS_LOOKBACK_HOURS: ${LIVE_WATCH_AIS_LOOKBACK_HOURS:-72}
+      LIVE_WATCH_MAX_MESSAGES: ${LIVE_WATCH_MAX_MESSAGES:-5000}
+      LIVE_WATCH_TIMEOUT_SECONDS: ${LIVE_WATCH_TIMEOUT_SECONDS:-60}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - .:/app
+    restart: unless-stopped
+    command:
+      - sh
+      - -lc
+      - >
+        ocean-osint init-db &&
+        ocean-osint seed-carrier-registry &&
+        ocean-osint watch-live-carriers
+        --sources "$${LIVE_WATCH_SOURCES}"
+        --interval-seconds "$${LIVE_WATCH_INTERVAL_SECONDS}"
+        --refresh-schedule-every "$${LIVE_WATCH_REFRESH_SCHEDULE_EVERY}"
+        --ais-lookback-hours "$${LIVE_WATCH_AIS_LOOKBACK_HOURS}"
+        --max-messages "$${LIVE_WATCH_MAX_MESSAGES}"
+        --timeout-seconds "$${LIVE_WATCH_TIMEOUT_SECONDS}"
+
+volumes:
+  postgres_data:

@@ -1,0 +1,222 @@
+{
+  "shipments": [
+    {
+      "shipment_id": "ship-001",
+      "booking_ref": "SAL-LAG-24001",
+      "carrier": "sallaum",
+      "service_lane": "US -> West Africa -> Lagos",
+      "load_port": "USBAL",
+      "discharge_port": "NGLOS",
+      "cargo_type": "ro-ro vehicles",
+      "units": 42,
+      "declared_departure_date": "2026-03-18",
+      "declared_eta_date": "2026-04-02",
+      "candidate_vessels": [
+        {
+          "name": "GREAT ABIDJAN",
+          "imo": "9935040",
+          "mmsi": "357123000"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "carrier_schedule",
+          "captured_at": "2026-03-18T08:12:00Z",
+          "claim": "Lagos discharge expected early April"
+        }
+      ]
+    },
+    {
+      "shipment_id": "ship-002",
+      "booking_ref": "GRI-LAG-24007",
+      "carrier": "grimaldi",
+      "service_lane": "US -> West Africa -> Lagos",
+      "load_port": "USSAV",
+      "discharge_port": "NGAPP",
+      "cargo_type": "rolling equipment",
+      "units": 11,
+      "declared_departure_date": "2026-03-16",
+      "declared_eta_date": "2026-03-31",
+      "candidate_vessels": [
+        {
+          "name": "GREAT COTONOU",
+          "imo": "9922345",
+          "mmsi": "311000111"
+        },
+        {
+          "name": "GREAT TEMA",
+          "imo": "9919876",
+          "mmsi": "311000222"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "carrier_fleet_context",
+          "captured_at": "2026-03-17T10:05:00Z",
+          "claim": "Service rotation may swap hulls late in voyage planning"
+        }
+      ]
+    }
+  ],
+  "vessel_positions": [
+    {
+      "source": "aisstream",
+      "observed_at": "2026-03-20T12:00:00Z",
+      "mmsi": "357123000",
+      "imo": "9935040",
+      "vessel_name": "GREAT ABIDJAN",
+      "latitude": 5.25,
+      "longitude": 3.85,
+      "sog_knots": 14.2,
+      "cog_degrees": 92.5,
+      "heading_degrees": 91,
+      "navigation_status": "under_way_using_engine",
+      "destination_text": "LAGOS"
+    },
+    {
+      "source": "orbcomm",
+      "observed_at": "2026-03-20T12:06:00Z",
+      "mmsi": "311000111",
+      "imo": "9922345",
+      "vessel_name": "GREAT COTONOU",
+      "latitude": 4.91,
+      "longitude": 2.44,
+      "sog_knots": 12.8,
+      "cog_degrees": 87.0,
+      "heading_degrees": 88,
+      "navigation_status": "under_way_using_engine",
+      "destination_text": "TIN CAN"
+    }
+  ],
+  "vessel_history": [
+    {
+      "mmsi": "357123000",
+      "imo": "9935040",
+      "vessel_name": "GREAT ABIDJAN",
+      "points": [
+        {
+          "observed_at": "2026-03-19T00:00:00Z",
+          "latitude": 4.10,
+          "longitude": -8.90,
+          "sog_knots": 15.1,
+          "source": "historical_ais"
+        },
+        {
+          "observed_at": "2026-03-19T12:00:00Z",
+          "latitude": 4.62,
+          "longitude": -2.10,
+          "sog_knots": 14.7,
+          "source": "historical_ais"
+        },
+        {
+          "observed_at": "2026-03-20T00:00:00Z",
+          "latitude": 4.97,
+          "longitude": 1.30,
+          "sog_knots": 14.4,
+          "source": "historical_ais"
+        },
+        {
+          "observed_at": "2026-03-20T12:00:00Z",
+          "latitude": 5.25,
+          "longitude": 3.85,
+          "sog_knots": 14.2,
+          "source": "aisstream"
+        }
+      ],
+      "events": [
+        {
+          "event_type": "schedule_eta_recorded",
+          "event_at": "2026-03-18T08:12:00Z",
+          "details": "Carrier schedule declared 2026-04-02 Lagos ETA"
+        },
+        {
+          "event_type": "lagos_expected_detected",
+          "event_at": "2026-03-20T12:00:00Z",
+          "details": "Destination text set to LAGOS"
+        }
+      ]
+    }
+  ],
+  "malformed_and_stale_payloads": [
+    {
+      "id": "stale-live-position-001",
+      "kind": "stale",
+      "source": "aisstream",
+      "received_at": "2026-03-24T12:00:00Z",
+      "payload": {
+        "MetaData": {
+          "MMSI": 357123000,
+          "ShipName": "GREAT ABIDJAN",
+          "time_utc": "2026-03-11T09:00:00Z"
+        },
+        "Message": {
+          "PositionReport": {
+            "Latitude": 5.25,
+            "Longitude": 3.85,
+            "Sog": 14.2,
+            "Cog": 92.5,
+            "TrueHeading": 91
+          }
+        }
+      },
+      "expected_handling": [
+        "mark payload stale relative to ingest time",
+        "do not replace a newer live position",
+        "surface source freshness warning"
+      ]
+    },
+    {
+      "id": "malformed-position-001",
+      "kind": "malformed",
+      "source": "aisstream",
+      "received_at": "2026-03-24T12:05:00Z",
+      "payload": {
+        "MetaData": {
+          "MMSI": "unknown",
+          "ShipName": "GREAT ABIDJAN",
+          "time_utc": "not-a-timestamp"
+        },
+        "Message": {
+          "PositionReport": {
+            "Latitude": 190.5,
+            "Longitude": "east",
+            "Sog": -4,
+            "Cog": 999
+          }
+        }
+      },
+      "expected_handling": [
+        "reject or quarantine as invalid payload",
+        "record validation reasons",
+        "avoid partial normalization into trusted state"
+      ]
+    },
+    {
+      "id": "malformed-schedule-001",
+      "kind": "malformed",
+      "source": "carrier_schedule",
+      "received_at": "2026-03-24T12:10:00Z",
+      "payload": {
+        "carrier": "sallaum",
+        "service_name": "",
+        "voyage_code": null,
+        "calls": [
+          {
+            "port_name": "Lagos",
+            "eta": "2026-02-30",
+            "etd": ""
+          },
+          {
+            "port_name": 404,
+            "eta": "2026-03-28T12:00:00Z"
+          }
+        ]
+      },
+      "expected_handling": [
+        "detect invalid dates and missing required fields",
+        "avoid promoting route claims to high-confidence schedule evidence",
+        "degrade schedule-source health if repeated"
+      ]
+    }
+  ]
+}

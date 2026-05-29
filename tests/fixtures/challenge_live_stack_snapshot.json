@@ -1,0 +1,287 @@
+{
+  "captured_on": "2026-03-24",
+  "purpose": "Challenge-safe snapshot from the local Docker stack with non-sensitive operational examples.",
+  "containers": [
+    {
+      "name": "ocean-osint-live-watcher-1",
+      "image": "ocean-osint-live-watcher",
+      "status": "Up 4 minutes",
+      "ports": "8000/tcp"
+    },
+    {
+      "name": "ocean-osint-app-1",
+      "image": "ocean-osint-app",
+      "status": "Up 4 minutes",
+      "ports": "0.0.0.0:8001->8000/tcp"
+    },
+    {
+      "name": "ocean-osint-db-1",
+      "image": "postgis/postgis:16-3.4",
+      "status": "Up 4 minutes (healthy)",
+      "ports": "0.0.0.0:5432->5432/tcp"
+    }
+  ],
+  "api_samples": {
+    "health": {
+      "status": "ok",
+      "database": "ocean_osint",
+      "host": "db"
+    },
+    "meta": {
+      "schema_path": "/app/src/ocean_osint/storage/schema.sql"
+    },
+    "readiness_grimaldi": {
+      "source": "grimaldi",
+      "schedule_vessel_count": 7,
+      "recent_live_position_count": 1284,
+      "matched_vessel_count": 6,
+      "unmatched_vessel_count": 1,
+      "source_health": {
+        "source": "grimaldi",
+        "source_class": "public_api_terms",
+        "source_status": "healthy",
+        "last_success_at": "2026-03-24T11:06:09.497226Z",
+        "stale_after_seconds": 604800,
+        "parser_version": "1",
+        "degraded_reason": null,
+        "updated_at": "2026-03-24T11:06:11.469708Z"
+      },
+      "aisstream_health": {
+        "source": "aisstream",
+        "source_class": "public_api_terms",
+        "source_status": "healthy",
+        "last_success_at": "2026-03-22T18:34:07.466866Z",
+        "stale_after_seconds": 3600,
+        "parser_version": "2",
+        "degraded_reason": null,
+        "updated_at": "2026-03-22T18:34:07.470950Z"
+      },
+      "orbcomm_health": {
+        "source": "orbcomm",
+        "source_class": "noncommercial_or_license_limited",
+        "source_status": "healthy",
+        "last_success_at": "2026-03-22T16:32:37.986078Z",
+        "stale_after_seconds": 7200,
+        "parser_version": "1",
+        "degraded_reason": null,
+        "updated_at": "2026-03-22T16:32:30.924291Z"
+      },
+      "blockers": []
+    }
+  },
+  "database_shapes": {
+    "ais_position": [
+      "id",
+      "source",
+      "observed_at",
+      "vessel_imo",
+      "vessel_mmsi",
+      "vessel_name",
+      "latitude",
+      "longitude",
+      "geom",
+      "speed_knots",
+      "course_degrees",
+      "heading_degrees",
+      "nav_status",
+      "destination_text",
+      "raw_id"
+    ],
+    "claim": [
+      "id",
+      "claim_type",
+      "subject_type",
+      "subject_ref",
+      "confidence",
+      "source",
+      "observed_at",
+      "details"
+    ],
+    "tracking_case": [
+      "case_id",
+      "title",
+      "tracked_service_code",
+      "tracked_voyage_reference",
+      "tracked_imo",
+      "tracked_mmsi",
+      "status",
+      "notes",
+      "created_at",
+      "updated_at"
+    ],
+    "voyage_signal": [
+      "id",
+      "source",
+      "observed_at",
+      "vessel_imo",
+      "vessel_mmsi",
+      "service_code",
+      "destination_text",
+      "eta",
+      "status",
+      "metadata",
+      "raw_id"
+    ],
+    "watcher_status": [
+      "source",
+      "round_number",
+      "refresh_schedule",
+      "total_scheduled_vessels",
+      "known_identity_targets",
+      "matched_live_positions",
+      "capture_inspected_messages",
+      "capture_errors",
+      "updated_at"
+    ]
+  },
+  "database_samples": {
+    "tracking_cases": [
+      {
+        "case_id": "case-grimaldi-lagos-demo",
+        "title": "GREAT ABIDJAN",
+        "tracked_service_code": "GRIMALDI_WEST_AFRICA",
+        "tracked_voyage_reference": "GRIMALDI-LAGOS-DEMO",
+        "tracked_imo": "9935040",
+        "tracked_mmsi": "357123000",
+        "status": "open",
+        "updated_at": "2026-03-20T11:49:15.974601+00:00"
+      }
+    ],
+    "recent_ais_positions": [
+      {
+        "observed_at": "2026-03-24T11:09:27.626834+00:00",
+        "vessel_imo": null,
+        "vessel_mmsi": "352003773",
+        "vessel_name": "OCEAN BREEZE",
+        "latitude": 50.710555,
+        "longitude": 1.3576983333333332,
+        "speed_knots": 17.3,
+        "course_degrees": 43.4,
+        "source": "aisstream"
+      },
+      {
+        "observed_at": "2026-03-22T18:33:27.677764+00:00",
+        "vessel_imo": null,
+        "vessel_mmsi": "247452100",
+        "vessel_name": "GREAT COTONOU",
+        "latitude": 51.32349166666667,
+        "longitude": 2.1502399999999997,
+        "speed_knots": 10.5,
+        "course_degrees": 115.7,
+        "source": "aisstream"
+      },
+      {
+        "observed_at": "2026-03-22T18:33:10.869053+00:00",
+        "vessel_imo": null,
+        "vessel_mmsi": "247451600",
+        "vessel_name": "GREAT LAGOS",
+        "latitude": 50.33194,
+        "longitude": -0.06318166666666666,
+        "speed_knots": 14.6,
+        "course_degrees": 70.3,
+        "source": "aisstream"
+      }
+    ],
+    "recent_voyage_signals": [
+      {
+        "source": "sallaum",
+        "observed_at": "2026-03-24T11:10:12.64339+00:00",
+        "vessel_imo": null,
+        "vessel_mmsi": null,
+        "service_code": "SALLAUM_US_WEST_AFRICA",
+        "destination_text": "Lagos",
+        "eta": "2026-04-22T00:00:00+00:00",
+        "status": "scheduled"
+      },
+      {
+        "source": "sallaum",
+        "observed_at": "2026-03-24T11:10:12.64339+00:00",
+        "vessel_imo": null,
+        "vessel_mmsi": null,
+        "service_code": "SALLAUM_US_WEST_AFRICA",
+        "destination_text": "Lagos",
+        "eta": "2026-04-26T00:00:00+00:00",
+        "status": "scheduled"
+      }
+    ],
+    "source_health_rows": [
+      {
+        "source": "aisstream",
+        "source_status": "healthy",
+        "last_success_at": "2026-03-22T18:34:07Z"
+      },
+      {
+        "source": "global_fishing_watch",
+        "source_status": "healthy",
+        "last_success_at": "2026-03-24T11:06:14Z"
+      },
+      {
+        "source": "grimaldi",
+        "source_status": "healthy",
+        "last_success_at": "2026-03-24T11:06:09Z"
+      },
+      {
+        "source": "nigerian_ports",
+        "source_status": "manual",
+        "last_success_at": "2026-03-20T11:55:43Z"
+      },
+      {
+        "source": "official_sanctions",
+        "source_status": "healthy",
+        "last_success_at": "2026-03-20T11:56:01Z"
+      },
+      {
+        "source": "orbcomm",
+        "source_status": "healthy",
+        "last_success_at": "2026-03-22T16:32:37Z"
+      },
+      {
+        "source": "sallaum",
+        "source_status": "healthy",
+        "last_success_at": "2026-03-24T11:10:12Z"
+      }
+    ],
+    "watcher_status_rows": [
+      {
+        "source": "grimaldi",
+        "round_number": 29,
+        "total_scheduled_vessels": 7,
+        "matched_live_positions": 7,
+        "capture_inspected_messages": 5000
+      },
+      {
+        "source": "sallaum",
+        "round_number": 29,
+        "total_scheduled_vessels": 7,
+        "matched_live_positions": 7,
+        "capture_inspected_messages": 5000
+      }
+    ]
+  },
+  "real_failure_examples": [
+    {
+      "kind": "api_error",
+      "endpoint": "/source-health",
+      "observed_response": {
+        "status_code": 500,
+        "body": "Internal Server Error"
+      }
+    },
+    {
+      "kind": "watcher_round_failure",
+      "component": "live-watcher",
+      "observed_error_class": "psycopg.errors.AmbiguousParameter",
+      "observed_effect": "watcher_status showed zero scheduled vessels and zero matched live positions for the failed round",
+      "example_message_excerpt": "could not determine data type of parameter $2"
+    },
+    {
+      "kind": "upstream_connectivity_failure",
+      "component": "live-watcher",
+      "example_messages": [
+        "AISstream targeted capture failed: [Errno -3] Temporary failure in name resolution",
+        "AISstream schedule capture failed: timed out during opening handshake",
+        "ORBCOMM call budget exhausted for the last hour (10/10); try again later."
+      ]
+    }
+  ]
+}

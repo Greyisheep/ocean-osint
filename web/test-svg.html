@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<body>
+<img id="test" />
+<script type="module">
+import { shipIconBase64 } from "./src/components/shipIcon.js";
+const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+      <defs>
+        <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+          <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#64748b" flood-opacity="0.22"/>
+        </filter>
+        <clipPath id="circle-clip">
+          <circle cx="24" cy="24" r="14" />
+        </clipPath>
+      </defs>
+      <g filter="url(#shadow)">
+        <ellipse cx="24" cy="34" rx="10" ry="5" fill="#71808a" fill-opacity="0.18"/>
+        <circle cx="24" cy="24" r="15.5" fill="#faf7f1" fill-opacity="0.98" stroke="#1b365d" stroke-width="1.6"/>
+        <image href="${shipIconBase64}" x="10" y="10" width="28" height="28" preserveAspectRatio="xMidYMid slice" clip-path="url(#circle-clip)" />
+        <g transform="translate(24 24) rotate(45)">
+          <path d="M0 -19.5 L3.5 -14.5 L-3.5 -14.5 Z" fill="#1b365d" stroke="#fffdf8" stroke-width="1" stroke-linejoin="round"/>
+        </g>
+      </g>
+    </svg>
+`;
+document.getElementById('test').src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+</script>
+</body>
+</html>
